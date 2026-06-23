@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Krepling Pay — Hosted Checkout</title>
+<link rel="stylesheet" href="hifi.css">
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+    <rect width="240" height="240" rx="40" fill="#8e00e9"/>
+    <rect x="44" y="74" width="92" height="92" rx="14" fill="#fff"/>
+    <rect x="152" y="74" width="44" height="92" rx="12" fill="#ffffff" opacity="0.55"/>
+    <text x="90" y="135" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="800" fill="#8e00e9">K</text>
+  </svg>
+</template>
+<style>
+  /* ============================================================
+     FULL-PAGE HOSTED CHECKOUT  (WooCommerce-style, no storefront behind it)
+     Reuses hifi.css components + tokens; only the page shell is new.
+     ============================================================ */
+  body { display: block; padding: 0; min-height: 100vh; background: var(--app-bg); }
+
+  .fp-screen { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Krepling-hosted chrome bar */
+  .fp-topbar {
+    flex: 0 0 auto;
+    border-bottom: 1px solid var(--hair);
+    background: var(--surface);
+  }
+  .fp-topbar-inner {
+    max-width: 1040px; margin: 0 auto; width: 100%;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px;
+  }
+  .fp-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+  .fp-brand .logo, .fp-brand .fp-mlogo {
+    width: 28px; height: 28px; border-radius: 8px; flex: none;
+    display: grid; place-items: center; overflow: hidden;
+    background: var(--ink); color: var(--surface);
+    font-family: var(--font-display); font-weight: 800; font-size: 14px;
+  }
+  .fp-brand .logo img, .fp-brand .fp-mlogo img { width: 100%; height: 100%; object-fit: cover; }
+  .fp-secured { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+  .fp-secured .fp-kmark { width: 18px; height: 18px; border-radius: 5px; display: block; }
+  .fp-secured b { color: var(--ink-2); font-weight: 600; }
+  .fp-summary-head { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 12px; }
+
+  /* two-column body */
+  .fp-shell { flex: 1 1 auto; width: 100%; max-width: 1040px; margin: 0 auto; padding: 44px 24px 72px; }
+  .fp-grid { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 48px; align-items: start; }
+
+  .fp-card {
+    background: var(--surface);
+    border: 1px solid var(--hair);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-1);
+    padding: var(--r-lg);
+    padding: 26px;
+  }
+
+  /* left — order summary */
+  .fp-summary { position: sticky; top: 28px; }
+  .fp-summary .merchant-row { padding-right: 0; margin-bottom: 14px; }
+  .fp-summary .amount-big { font-size: 40px; margin: 4px 0 2px; }
+  .fp-summary .amount-cap { margin-bottom: 14px; }
+  .fp-summary .summary { margin: 0; background: var(--surface-2); }
+  .fp-trust {
+    display: flex; align-items: center; gap: 7px;
+    margin-top: 16px; font-size: 12.5px; color: var(--muted);
+  }
+  .fp-trust::before { content: "🔒"; }
+
+  /* right — payment form panel */
+  .fp-formcol .fp-card { padding: 26px 28px 24px; }
+  .fp-section-title { font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: -.01em; margin: 0 0 4px; }
+  .fp-section-sub { color: var(--ink-2); font-size: 14px; margin: 0 0 18px; }
+  .fp-card-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 12px; align-items: end; margin-bottom: 14px; }
+  .fp-card-row .field { margin: 0; }
+
+  /* neutralise the bottom-sheet chrome — this panel is the whole page */
+  .fp-panel .sheet-handle,
+  .fp-panel .sheet-close { display: none !important; }
+  .fp-panel .sheet-scroll { overflow: visible; max-height: none; padding: 0; }
+  .fp-panel .sheet-foot {
+    position: static; border-top: 1px solid var(--hair);
+    margin-top: 20px; padding: 20px 0 0; background: none;
+  }
+  #scrim { display: none !important; }
+
+  /* the contextual login prompt + signin bar read fine inside the card */
+  .fp-panel .signin-bar { margin-top: 0; }
+
+  /* overlays span the viewport */
+  #processing { position: fixed; }
+  #countryPicker { position: fixed; max-width: 460px; left: 50%; transform: translate(-50%, 100%); box-shadow: var(--sh-3); }
+  #countryPicker.show { transform: translate(-50%, 0); }
+
+  /* success + portal as centred full pages */
+  .fp-centre { width: 100%; max-width: 520px; margin: 0 auto; padding: 8px 24px 56px; }
+  .fp-screen .success-body { padding-top: 24px; }
+
+  @media (max-width: 880px) {
+    .fp-shell { padding: 24px 18px 64px; }
+    .fp-card-row { grid-template-columns: 1fr 1fr; }
+    .fp-card-row .fp-cc-num { grid-column: 1 / -1; }
+    .fp-grid { grid-template-columns: 1fr; gap: 20px; }
+    .fp-summary { position: static; }
+    .fp-summary .amount-big { font-size: 34px; }
+    .fp-card { padding: 20px; }
+    .fp-formcol .fp-card { padding: 20px; }
+    #countryPicker { max-width: none; left: 0; transform: translate(0, 100%); }
+    #countryPicker.show { transform: translate(0, 0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================ CHECKOUT ============================ -->
+<div class="fp-screen" id="screen-checkout" data-screen-label="Checkout">
+  <header class="fp-topbar">
+    <div class="fp-topbar-inner">
+      <div class="fp-brand"><span class="logo" id="merchantLogo">M</span><span id="merchantName">Meridian</span></div>
+      <div class="fp-secured"><img class="fp-kmark" src="logos/krepling-mark.png" alt=""> Secured by <b>Krepling&nbsp;Pay</b></div>
+    </div>
+  </header>
+
+  <div class="fp-shell">
+    <div class="fp-grid">
+
+      <!-- LEFT — order summary -->
+      <aside class="fp-summary">
+        <div class="fp-card">
+          <div class="fp-summary-head">Order summary</div>
+          <div class="amount-big" id="amountBig">£0.00</div>
+          <div class="amount-cap" id="amountCap">—</div>
+
+          <div class="summary" id="summary">
+            <div id="summaryItems"></div>
+            <div class="sum-totals" id="summaryTotals"></div>
+          </div>
+
+          <div class="fp-trust">Encrypted &amp; processed by Krepling&nbsp;Pay</div>
+        </div>
+      </aside>
+
+      <!-- RIGHT — payment form -->
+      <main class="fp-formcol">
+        <div class="fp-card">
+          <div id="sheet" class="fp-panel">
+            <div class="sheet-handle" id="sheetHandle"></div>
+            <button class="sheet-close" id="sheetClose" aria-label="Close">✕</button>
+
+            <div class="sheet-scroll" id="sheetScroll">
+
+              <h1 class="fp-section-title">Checkout</h1>
+              <p class="fp-section-sub">Complete your purchase securely with Krepling&nbsp;Pay.</p>
+
+              <div id="subBlock" class="sub-block" hidden></div>
+
+              <div class="welcome-bar" id="welcomeBar" hidden>
+                <span>👋</span><span>Welcome back, <b id="welcomeName">Alex</b></span>
+                <button class="link-btn logout" id="logoutBtn">Log out</button>
+              </div>
+
+              <div class="express" id="expressBlock">
+                <button class="wallet-btn" id="applePay"><svg class="appllogo" viewBox="0 0 30 13" height="22" fill="currentColor" role="img" aria-label="Apple Pay" xmlns="http://www.w3.org/2000/svg"><path d="M5.48436 1.61161C5.13279 2.03382 4.57029 2.36684 4.00779 2.31927C3.93748 1.74838 4.21287 1.14182 4.53514 0.767172C4.8867 0.333062 5.50193 0.0238326 5.99998 4.57764e-05C6.05858 0.594718 5.83006 1.1775 5.48436 1.61161ZM5.99412 2.43225C5.17967 2.38468 4.4824 2.90204 4.09568 2.90204C3.70311 2.90204 3.11131 2.45604 2.46678 2.46793C1.62889 2.47983 0.849591 2.96151 0.421856 3.72864C-0.45705 5.26289 0.193341 7.53454 1.04295 8.78335C1.45897 9.40181 1.95701 10.0797 2.61326 10.0559C3.23436 10.0322 3.48045 9.64562 4.23045 9.64562C4.98631 9.64562 5.20311 10.0559 5.85936 10.0441C6.53904 10.0322 6.96678 9.42559 7.38279 8.80713C7.8574 8.10542 8.05076 7.42155 8.06248 7.38587C8.05076 7.37398 6.74998 6.8685 6.73826 5.34614C6.72654 4.07355 7.76365 3.46698 7.81053 3.4313C7.22459 2.55119 6.31053 2.45604 5.99412 2.43225ZM10.6992 0.707705V9.97864H12.1172V6.80904H14.0801C15.873 6.80904 17.1328 5.56023 17.1328 3.75242C17.1328 1.94462 15.8965 0.707705 14.1269 0.707705H10.6992ZM12.1172 1.92084H13.7519C14.9824 1.92084 15.6855 2.58687 15.6855 3.75837C15.6855 4.92987 14.9824 5.60185 13.7461 5.60185H12.1172V1.92084ZM19.7226 10.05C20.6133 10.05 21.4394 9.5921 21.8144 8.8666H21.8437V9.97864H23.1562V5.36398C23.1562 4.02597 22.1015 3.1637 20.4785 3.1637C18.9726 3.1637 17.8594 4.03787 17.8183 5.2391H19.0957C19.2012 4.66822 19.7226 4.29358 20.4375 4.29358C21.3047 4.29358 21.791 4.7039 21.791 5.45913V5.97055L20.0215 6.07759C18.375 6.17869 17.4844 6.86256 17.4844 8.0519C17.4844 9.25314 18.4043 10.05 19.7226 10.05ZM20.1035 8.94986C19.3476 8.94986 18.8672 8.58116 18.8672 8.01622C18.8672 7.43344 19.3301 7.09448 20.2148 7.04096L21.791 6.93986V7.46318C21.791 8.3314 21.0644 8.94986 20.1035 8.94986ZM24.9082 12.5C26.291 12.5 26.9414 11.9648 27.5097 10.3414L30 3.2529H28.5586L26.8887 8.72983H26.8594L25.1894 3.2529H23.707L26.1094 10.0024L25.9805 10.4127C25.7637 11.1085 25.4121 11.3761 24.7851 11.3761C24.6738 11.3761 24.457 11.3642 24.3691 11.3523V12.4644C24.4512 12.4882 24.8027 12.5 24.9082 12.5Z"></path></svg></button>
+              </div>
+              <div class="or-divider" id="orDivider">or</div>
+
+              <!-- TOP-LEVEL AUTH TOGGLE -->
+              <div class="auth-toggle" id="authToggle" role="tablist" aria-label="Checkout method">
+                <button type="button" class="auth-tab" data-auth="signin" role="tab" aria-selected="false">Sign in</button>
+                <button type="button" class="auth-tab active" data-auth="guest" role="tab" aria-selected="true">Guest checkout</button>
+              </div>
+
+              <!-- SIGN-IN PANEL -->
+              <div class="signin-panel" id="signinPanel" hidden>
+                <div id="signinView">
+                  <div class="field">
+                    <div class="field-head">
+                      <label for="signinContact" id="signinLabel">Email address</label>
+                      <button type="button" class="use-instead" id="signinToggle">Use phone instead</button>
+                    </div>
+                    <div class="contact-wrap">
+                      <div class="cc-prefix" id="signinPrefix">
+                        <span class="flag">🇬🇧</span><span class="dial">+44</span>
+                      </div>
+                      <input class="input" id="signinContact" type="email" inputmode="email"
+                             placeholder="you@email.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+                    </div>
+                    <div class="field-hint" id="signinHint"></div>
+                  </div>
+                  <button type="button" class="auth-primary" id="signinContinue">Continue</button>
+
+                  <div class="otp-block" id="otpBlock" hidden>
+                    <div class="ttl">Enter your code</div>
+                    <div class="sub" id="otpSub">We sent a 6-digit code to returning@demo.com</div>
+                    <div class="otp-inputs" id="otpInputs">
+                      <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+                      <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+                      <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+                    </div>
+                    <div class="otp-foot">
+                      <span id="otpMsg"></span>
+                      <button type="button" class="link-btn" id="otpCancel">Continue as guest</button>
+                    </div>
+                    <div class="otp-recovery">
+                      <span class="otp-resend-q">Didn't receive it? <button type="button" class="link-btn" id="otpResend">Resend code</button></span>
+                      <button type="button" class="link-btn otp-alt" id="otpAltChannel" hidden>Send code via SMS instead</button>
+                    </div>
+                  </div>
+
+                  <div class="auth-foot">New to Krepling&nbsp;Pay? <button type="button" class="link-btn" id="toCreate">Create an account</button></div>
+                </div>
+
+                <div id="createView" hidden>
+                  <div class="field">
+                    <label for="createName">Full name</label>
+                    <input class="input" id="createName" type="text" placeholder="Alex Carter" autocomplete="name">
+                  </div>
+                  <div class="field">
+                    <label for="createEmail">Email address</label>
+                    <input class="input" id="createEmail" type="email" inputmode="email" placeholder="you@email.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+                  </div>
+                  <button type="button" class="auth-primary" id="createBtn">Create account &amp; continue</button>
+                  <div class="auth-foot">Already have an account? <button type="button" class="link-btn" id="toSignin">Sign in</button></div>
+                </div>
+              </div>
+
+              <!-- GUEST FORM -->
+              <form id="guestForm" autocomplete="on" novalidate>
+                <div class="pay-error" id="payError" hidden></div>
+                <div class="create-banner" id="createBanner" hidden></div>
+
+                <div class="field" id="contactField">
+                  <div class="field-head">
+                    <label for="contactInput" id="contactLabel">Email address</label>
+                    <button type="button" class="use-instead" id="contactToggle">Use phone instead</button>
+                  </div>
+                  <div class="contact-wrap" id="contactWrap">
+                    <div class="cc-prefix" id="ccPrefix">
+                      <span class="flag">🇬🇧</span><span class="dial">+44</span><span class="caret">▾</span>
+                    </div>
+                    <input class="input" id="contactInput" type="email" inputmode="email"
+                           placeholder="you@email.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+                  </div>
+                  <div class="field-hint" id="contactHint"></div>
+                </div>
+
+                <div id="addressSection">
+                  <div class="field" id="addrCountryField">
+                    <label for="addrCountry">Country / region</label>
+                    <select class="input" id="addrCountry" autocomplete="shipping country"></select>
+                  </div>
+                  <div class="field" id="addrSearchField">
+                    <label for="addrInput">Delivery address</label>
+                    <div class="addr-search-wrap">
+                      <input class="input" id="addrInput" type="text" name="address-line1"
+                             placeholder="Start typing your delivery address" autocomplete="shipping address-line1">
+                      <div class="suggest-list" id="suggestList"></div>
+                    </div>
+                    <div class="field-hint">
+                      Can't find it? <button type="button" class="link-btn" id="manualToggle">Enter address manually</button>
+                    </div>
+                  </div>
+
+                  <div class="addr-card" id="addrCard" hidden>
+                    <span class="pin">📍</span>
+                    <div class="body">
+                      <div class="lab">Deliver to</div>
+                      <div class="val" id="addrCardVal"></div>
+                    </div>
+                    <button type="button" class="link-btn" id="addrChange">Change</button>
+                  </div>
+
+                  <div id="manualBlock" hidden>
+                    <div id="manualFields"></div>
+                  </div>
+                </div>
+
+                <div id="cardSection">
+                  <div class="fp-card-row">
+                    <div class="field fp-cc-num">
+                      <label for="cardNumber">Card number</label>
+                      <div class="card-fieldwrap">
+                        <input class="input" id="cardNumber" type="text" inputmode="numeric"
+                               placeholder="1234 1234 1234 1234" autocomplete="cc-number" maxlength="22">
+                        <span class="brand-glyph" id="brandGlyph" hidden>CARD</span>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="cardExp">Expiry</label>
+                      <input class="input" id="cardExp" type="text" inputmode="numeric"
+                             placeholder="MM / YY" autocomplete="cc-exp" maxlength="7">
+                    </div>
+                    <div class="field">
+                      <label for="cardCvc">Security code</label>
+                      <input class="input" id="cardCvc" type="text" inputmode="numeric"
+                             placeholder="CVC" autocomplete="cc-csc" maxlength="4">
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="cardName">Cardholder name</label>
+                    <input class="input" id="cardName" type="text"
+                           placeholder="Name on card" autocomplete="cc-name" autocapitalize="words">
+                  </div>
+                </div>
+              </form>
+
+              <!-- LOGGED-IN ONE-TAP -->
+              <div id="loggedInBlock" hidden>
+                <div class="review-row" id="reviewCard">
+                  <span class="ico">💳</span>
+                  <div class="body">
+                    <div class="lab">Pay with</div>
+                    <div class="val" id="reviewCardVal">Visa •••• 4242</div>
+                  </div>
+                  <span class="edit">Change</span>
+                </div>
+                <div class="review-row" id="reviewAddr">
+                  <span class="ico">📍</span>
+                  <div class="body">
+                    <div class="lab">Deliver to</div>
+                    <div class="val" id="reviewAddrVal">12 Park Lane, London</div>
+                  </div>
+                  <span class="edit">Change</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sheet-foot">
+              <button class="btn-pay" id="payBtn">🔒 Pay £0.00</button>
+              <div class="secured-foot">🔒 Payments secured by <b>Krepling&nbsp;Pay</b></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============================ SUCCESS ============================ -->
+<section class="fp-screen" id="screen-success" data-screen-label="Success" hidden>
+  <header class="fp-topbar">
+    <div class="fp-topbar-inner">
+      <div class="fp-brand"><span class="logo fp-mlogo"></span><span class="fp-mname"></span></div>
+      <div class="fp-secured"><img class="fp-kmark" src="logos/krepling-mark.png" alt=""> Secured by <b>Krepling&nbsp;Pay</b></div>
+    </div>
+  </header>
+  <div class="fp-centre">
+    <div class="topbar success-topbar">
+      <button class="icon-btn" id="successHome" aria-label="Back to store">←</button>
+      <div class="title">Order confirmed</div>
+      <button type="button" class="link-btn success-shop" id="successShopTop">Keep shopping</button>
+    </div>
+    <div class="success-body">
+      <div class="check-badge">✓</div>
+      <h1 class="success-title">Payment complete</h1>
+      <p class="success-sub">Thanks — your order is confirmed.</p>
+      <div class="receipt" id="receipt"></div>
+      <div class="acct-created" id="acctCreated">
+        <span class="ac-ico">✓</span>
+        <div class="ac-body">
+          <b id="acctTitle">Krepling Pay account created</b>
+          <div class="ac-sub" id="acctSub"></div>
+          <button type="button" class="portal-link" id="goPortal">Track your order →</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="backToStore">Keep shopping</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ PORTAL ============================ -->
+<section class="fp-screen" id="screen-portal" data-screen-label="Portal" hidden>
+  <header class="fp-topbar">
+    <div class="fp-topbar-inner">
+      <div class="fp-brand"><img src="logos/krepling-mark.png" alt="Krepling Pay"> Krepling&nbsp;Pay</div>
+      <button type="button" class="link-btn" id="portalBack">← Back</button>
+    </div>
+  </header>
+  <div class="fp-centre">
+    <div class="portal-body">
+      <div class="acct-head">
+        <div class="avatar" id="pAvatar">A</div>
+        <div class="acct-meta">
+          <div class="acct-name" id="pName">—</div>
+          <div class="acct-email" id="pEmail">—</div>
+        </div>
+      </div>
+      <div class="portal-section-label">This order</div>
+      <div class="order-card" id="pOrder"></div>
+      <div class="portal-section-label">Manage</div>
+      <div id="pManage"></div>
+      <div class="portal-foot">🔒 One account across every Krepling&nbsp;Pay store</div>
+    </div>
+  </div>
+</section>
+
+<!-- shared overlays -->
+<div class="scrim" id="scrim"></div>
+
+<div class="picker" id="countryPicker" aria-hidden="true">
+  <div class="picker-top">
+    <button class="icon-btn" id="pickerClose">←</button>
+    <div class="title">Select country</div>
+  </div>
+  <div class="picker-search">
+    <input class="input" id="pickerSearch" type="text" placeholder="Search country or code">
+  </div>
+  <div class="picker-list" id="pickerList"></div>
+</div>
+
+<div class="processing" id="processing" hidden>
+  <div class="spinner"></div>
+  <div class="ptxt" id="procTxt">Securing your payment…</div>
+</div>
+
+<script src="data.js"></script>
+
+<!-- seed a hosted-checkout session BEFORE checkout.js reads KPState -->
+<script>
+  (function () {
+    var KP = window.KP;
+    var items = [
+      { product: KP.findProduct('aero'), size: '9', qty: 1 },
+      { product: KP.findProduct('court'), size: '8', qty: 1 }
+    ];
+    window.KPState = {
+      product: null, size: null, shippingPence: 0, loggedIn: false,
+      bag: items.slice(), checkoutItems: items, checkoutSource: 'woocommerce'
+    };
+  })();
+</script>
+
+<script src="checkout.js"></script>
+<script src="portal.js"></script>
+
+<!-- hosted-page controller (replaces app.js: no storefront, order is pre-seeded) -->
+<script>
+  (function () {
+    var KP = window.KP, state = window.KPState;
+    var $ = function (id) { return document.getElementById(id); };
+    var screens = ['screen-checkout', 'screen-success', 'screen-portal'];
+
+    // tolerant: anything that isn't success/portal (e.g. portal.js' "screen-store") returns to checkout
+    window.KPShow = function (id) {
+      if (screens.indexOf(id) === -1) id = 'screen-checkout';
+      screens.forEach(function (s) { var el = $(s); if (el) el.hidden = (s !== id); });
+      window.scrollTo(0, 0);
+    };
+
+    window.KPShowSuccess = function (detail) {
+      var its = state.checkoutItems || [];
+      var qty = its.reduce(function (n, r) { return n + r.qty; }, 0);
+      var itemLabel = its.length === 1
+        ? its[0].product.name + ' · size ' + its[0].size + (its[0].qty > 1 ? '  ×' + its[0].qty : '')
+        : qty + ' items';
+      $('receipt').innerHTML =
+        '<div class="rrow"><span class="rlab">' + (its.length === 1 ? 'Item' : 'Items') + '</span><span>' + itemLabel + '</span></div>' +
+        '<div class="rrow"><span class="rlab">Paid with</span><span>' + detail.method + '</span></div>' +
+        '<div class="rrow"><span class="rlab">Deliver to</span><span>' + detail.address + '</span></div>' +
+        '<div class="rrow b"><span>Total</span><span>' + KP.fmt(detail.total) + '</span></div>';
+      if (window.KPAfterSuccess) window.KPAfterSuccess(detail);
+      window.KPShow('screen-success');
+    };
+
+    // in a hosted page the only place "back" goes is the merchant's site
+    function returnToMerchant() { window.KPShow('screen-checkout'); }
+    var b1 = $('backToStore'); if (b1) { b1.textContent = 'Keep shopping'; b1.addEventListener('click', returnToMerchant); }
+    var b2 = $('successShopTop'); if (b2) b2.addEventListener('click', returnToMerchant);
+    var b3 = $('successHome'); if (b3) b3.addEventListener('click', returnToMerchant);
+
+    // header chrome shows the MERCHANT brand (this lives at the merchant's /checkout)
+    (function () {
+      var nm = KP.store.name, mk = (KP.store.mark || nm.charAt(0)).toUpperCase();
+      document.querySelectorAll('.fp-mname').forEach(function (e) { e.textContent = nm; });
+      document.querySelectorAll('.fp-mlogo').forEach(function (e) {
+        if (KP.store.logo) e.innerHTML = '<img src="' + KP.store.logo + '" alt="">'; else e.textContent = mk;
+      });
+    })();
+
+    // render the (always-open) checkout now
+    window.KPShow('screen-checkout');
+    window.KPOpenSheet();
+  })();
+</script>
+
+<script src="subscription.js"></script>
+<script src="tester-switch.js"></script>
+</body>
+</html>

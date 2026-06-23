@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "created": "2026-06-06T22:42:10.357Z",
+  "modified": "2026-06-06T22:49:18.988Z",
+  "objects": [
+    {
+      "id": "oak6b8mhy",
+      "type": "rect",
+      "x": 422,
+      "y": 138,
+      "width": 261,
+      "height": 469,
+      "data": {
+        "fill": null,
+        "stroke": "#000000",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "kj4ucn1x2",
+      "type": "rect",
+      "x": 421,
+      "y": 192,
+      "width": 257,
+      "height": 413,
+      "data": {
+        "fill": null,
+        "stroke": "#000000",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "3cw3ud0f8",
+      "type": "text",
+      "x": 439,
+      "y": 147,
+      "data": {
+        "content": "Merchant's store in the background",
+        "fontSize": 16,
+        "color": "#000000",
+        "bold": false
+      },
+      "width": 219,
+      "height": 42
+    },
+    {
+      "id": "kow6nazou",
+      "type": "text",
+      "x": 431,
+      "y": 206,
+      "data": {
+        "content": "Something short that informs the user this is a checkout page with the logo of the merchant.",
+        "fontSize": 16,
+        "color": "#000000",
+        "bold": false
+      },
+      "width": 242,
+      "height": 63
+    },
+    {
+      "id": "ly232q9ox",
+      "type": "rect",
+      "x": 440,
+      "y": 274,
+      "width": 223,
+      "height": 30,
+      "data": {
+        "fill": null,
+        "stroke": "#000000",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "1gdrkgmmu",
+      "type": "text",
+      "x": 448,
+      "y": 283,
+      "data": {
+        "content": "Email or phone number",
+        "fontSize": 16,
+        "color": "#000000",
+        "bold": false
+      },
+      "width": 201,
+      "height": 21
+    },
+    {
+      "id": "qxw10zgib",
+      "type": "rect",
+      "x": 442,
+      "y": 349,
+      "width": 222,
+      "height": 31,
+      "data": {
+        "fill": null,
+        "stroke": "#000000",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "77vvdotgg",
+      "type": "text",
+      "x": 449,
+      "y": 358,
+      "data": {
+        "content": "Start typing delivery address.",
+        "fontSize": 16,
+        "color": "#000000",
+        "bold": false
+      },
+      "width": 219,
+      "height": 21
+    },
+    {
+      "id": "xu6jobhm4",
+      "type": "rect",
+      "x": 444,
+      "y": 432,
+      "width": 119,
+      "height": 28,
+      "data": {
+        "fill": null,
+        "stroke": "#000000",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "gr4mgtdc5",
+      "type": "rect",
+      "x": 574,
+      "y": 431,
+      "width": 42,
+      "height": 28,
+      "data": {
+        "fill": null,
+        "stroke": "#000000",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "a8u63kir1",
+      "type": "rect",
+      "x": 624,
+      "y": 430,
+      "width": 42,
+      "height": 28,
+      "data": {
+        "fill": null,
+        "stroke": "#000000",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "u7rr89b32",
+      "type": "text",
+      "x": 447,
+      "y": 438,
+      "data": {
+        "content": "Card number",
+        "fontSize": 16,
+        "color": "#000000",
+        "bold": false
+      },
+      "width": 95,
+      "height": 21
+    },
+    {
+      "id": "minirkbtn",
+      "type": "text",
+      "x": 556,
+      "y": 412,
+      "data": {
+        "content": "Exp date",
+        "fontSize": 16,
+        "color": "#000000",
+        "bold": false
+      },
+      "width": 95,
+      "height": 21
+    },
+    {
+      "id": "hppc3w368",
+      "type": "text",
+      "x": 628,
+      "y": 412,
+      "data": {
+        "content": "Security code",
+        "fontSize": 16,
+        "color": "#000000",
+        "bold": false
+      },
+      "width": 95,
+      "height": 42
+    },
+    {
+      "id": "0og5wnwre",
+      "type": "rect",
+      "x": 443,
+      "y": 473,
+      "width": 223,
+      "height": 30,
+      "data": {
+        "fill": null,
+        "stroke": "#000000",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "xgzn9v2mr",
+      "type": "text",
+      "x": 451,
+      "y": 482,
+      "data": {
+        "content": "Cardholder name",
+        "fontSize": 16,
+        "color": "#000000",
+        "bold": false
+      },
+      "width": 201,
+      "height": 21
+    },
+    {
+      "id": "yw5h2yh71",
+      "type": "rect",
+      "x": 437,
+      "y": 556,
+      "width": 223,
+      "height": 30,
+      "data": {
+        "fill": null,
+        "stroke": "#000000",
+        "strokeWidth": 2
+      }
+    },
+    {
+      "id": "ljj950iay",
+      "type": "text",
+      "x": 496,
+      "y": 561,
+      "data": {
+        "content": "Pay {amount}",
+        "fontSize": 16,
+        "color": "#000000",
+        "bold": false
+      },
+      "width": 97,
+      "height": 21
+    }
+  ]
+}

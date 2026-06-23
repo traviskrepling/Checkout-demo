@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Krepling Pay — Checkout Wireframe</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- sticky demo hints -->
+<aside class="demo-note collapsed" id="demoNote">
+  <div class="dn-head" id="dnHead">
+    <span>✎ demo notes</span>
+    <span class="dn-toggle" id="dnToggle">+</span>
+  </div>
+  <div class="dn-body">
+    <ul>
+      <li>Tap a product → <b>Buy now</b> (1-item checkout) or <b>Add to bag</b>.</li>
+      <li>Add 2–3, or 4+ items then tap 🛍 → see the order summary adapt.</li>
+      <li>Returning customer: use <code>returning@demo.com</code> → log in, OTP is <code>123456</code>.</li>
+      <li>Smart expiry: type <code>9</code> → becomes <code>09 /</code> automatically.</li>
+      <li>Phone: type digits → 🇬🇧 +44 prefix appears (tap it to change country).</li>
+      <li>Address: type 3+ letters for suggestions, or "enter manually" → UK postcode lookup.</li>
+      <li>Card <code>4242…</code>=Visa · <code>5…</code>=Mastercard · <code>34/37…</code>=Amex.</li>
+    </ul>
+  </div>
+</aside>
+
+<div class="phone" id="phone">
+
+  <!-- ===================== STORE ===================== -->
+  <section class="screen" id="screen-store" data-screen-label="Store">
+    <div class="statusbar"><span>9:41</span><span class="dots">5G ▦ 🔋</span></div>
+    <div class="store-top">
+      <div class="brandmark"><span class="logo sk">M</span>MERIDIAN</div>
+      <div class="icons">
+        <span>⌕</span>
+        <span class="cart-pip" id="cartBtn">🛍<b id="cartCount">0</b></span>
+      </div>
+    </div>
+    <div class="store-strip sk sk--b">
+      <span class="tag">NEW</span>
+      <span>Free returns · Ships in 1–2 days</span>
+    </div>
+    <div class="section-label">Trainers <small>4 styles</small></div>
+    <div class="product-grid" id="productGrid"></div>
+  </section>
+
+  <!-- ===================== PRODUCT ===================== -->
+  <section class="screen" id="screen-product" data-screen-label="Product" hidden>
+    <div class="statusbar"><span>9:41</span><span class="dots">5G ▦ 🔋</span></div>
+    <div class="topbar">
+      <button class="icon-btn" id="prodBack">←</button>
+      <div class="title">MERIDIAN</div>
+      <div class="spacer"></div>
+    </div>
+    <div class="product-body">
+      <div class="product-shot sk" id="prodShot"></div>
+      <h1 class="product-title" id="prodName">—</h1>
+      <p class="product-sub" id="prodSub">—</p>
+      <div class="product-price" id="prodPrice">—</div>
+      <p class="product-desc" id="prodDesc">—</p>
+      <div class="opt-label">Select size (UK)</div>
+      <div class="size-row" id="sizeRow"></div>
+    </div>
+    <div class="buy-bar">
+      <button class="btn btn-ghost" id="addBag" style="flex:1;">Add to bag</button>
+      <button class="btn btn-primary" id="buyNow">Buy now</button>
+    </div>
+  </section>
+
+  <!-- ===================== SUCCESS ===================== -->
+  <section class="screen" id="screen-success" data-screen-label="Success" hidden>
+    <div class="statusbar"><span>9:41</span><span class="dots">5G ▦ 🔋</span></div>
+    <div class="success-body">
+      <div class="check-badge">✓</div>
+      <h1 class="success-title">Payment complete</h1>
+      <p class="success-sub">Thanks — your order is confirmed.</p>
+      <div class="receipt sk" id="receipt"></div>
+      <div class="acct-created sk" id="acctCreated">
+        <span class="ac-ico">✓</span>
+        <div class="ac-body">
+          <b id="acctTitle">Krepling Pay account created</b>
+          <div class="ac-sub" id="acctSub"></div>
+          <button type="button" class="portal-link" id="goPortal">Track your order →</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="backToStore" style="flex:none;width:100%;">Keep shopping</button>
+    </div>
+  </section>
+
+  <!-- ===================== SHOPPER PORTAL ===================== -->
+  <section class="screen" id="screen-portal" data-screen-label="Portal" hidden>
+    <div class="statusbar"><span>9:41</span><span class="dots">5G ▦ 🔋</span></div>
+    <div class="topbar">
+      <button class="icon-btn" id="portalBack">←</button>
+      <div class="title">Krepling Pay</div>
+      <div class="spacer"></div>
+    </div>
+    <div class="portal-body">
+      <div class="acct-head">
+        <div class="avatar" id="pAvatar">A</div>
+        <div class="acct-meta">
+          <div class="acct-name" id="pName">—</div>
+          <div class="acct-email" id="pEmail">—</div>
+        </div>
+      </div>
+      <div class="portal-section-label">This order</div>
+      <div class="order-card sk" id="pOrder"></div>
+      <div class="portal-section-label">Manage</div>
+      <div id="pManage"></div>
+      <div class="portal-foot">🔒 One account across every Krepling&nbsp;Pay store</div>
+    </div>
+  </section>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="sheet" id="sheet" data-screen-label="Checkout sheet" aria-hidden="true">
+    <div class="sheet-handle" id="sheetHandle"></div>
+    <button class="sheet-close" id="sheetClose" aria-label="Close">✕</button>
+
+    <div class="sheet-scroll" id="sheetScroll">
+
+      <!-- merchant header -->
+      <div class="merchant-row">
+        <span class="logo" id="merchantLogo">M</span>
+        <span class="mname" id="merchantName">Meridian</span>
+        <span class="secured-chip">🔒 Secured by Krepling&nbsp;Pay</span>
+      </div>
+      <div class="amount-big" id="amountBig">£0.00</div>
+      <div class="amount-cap" id="amountCap">Aero Runner · size 9</div>
+
+      <!-- welcome bar (logged in) -->
+      <div class="welcome-bar" id="welcomeBar" hidden>
+        <span>👋</span><span>Welcome back, <b id="welcomeName">Alex</b></span>
+        <button class="link-btn logout" id="logoutBtn">Log out</button>
+      </div>
+
+      <!-- express -->
+      <div class="express" id="expressBlock">
+        <button class="wallet-btn" id="applePay"><span class="appllogo"></span>Apple&nbsp;Pay</button>
+      </div>
+      <div class="or-divider" id="orDivider">or pay with card</div>
+
+      <!-- ============ GUEST FORM ============ -->
+      <form id="guestForm" autocomplete="on" novalidate>
+
+        <!-- validation summary -->
+        <div class="pay-error" id="payError" hidden></div>
+
+        <!-- contact -->
+        <div class="field" id="contactField">
+          <label for="contactInput">Email or mobile number</label>
+          <div class="contact-wrap" id="contactWrap">
+            <div class="cc-prefix" id="ccPrefix">
+              <span class="flag">🇬🇧</span><span class="dial">+44</span><span class="caret">▾</span>
+            </div>
+            <input class="input" id="contactInput" type="text" inputmode="email"
+                   placeholder="you@email.com" autocomplete="email">
+          </div>
+          <div class="field-hint" id="contactHint"></div>
+        </div>
+
+        <!-- inline login prompt -->
+        <div class="login-prompt" id="loginPrompt" hidden>
+          <div class="txt"><b>Welcome back!</b><br>Log in to use your saved cards &amp; address.</div>
+          <button type="button" id="loginBtn">Log in</button>
+        </div>
+
+        <!-- OTP -->
+        <div class="otp-block sk" id="otpBlock" hidden>
+          <div class="ttl">Enter your code</div>
+          <div class="sub" id="otpSub">We sent a 6-digit code to returning@demo.com</div>
+          <div class="otp-inputs" id="otpInputs">
+            <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+            <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+            <input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric">
+          </div>
+          <div class="otp-foot">
+            <span id="otpMsg">Hint: code is 123456</span>
+            <button type="button" class="link-btn" id="otpCancel">Use guest instead</button>
+          </div>
+        </div>
+
+        <!-- ADDRESS -->
+        <div id="addressSection">
+          <hr class="scribble-divider">
+          <div class="field" id="addrSearchField">
+            <label for="addrInput">Delivery address</label>
+            <input class="input" id="addrInput" type="text"
+                   placeholder="Start typing your delivery address" autocomplete="off">
+            <div class="suggest-list" id="suggestList"></div>
+            <div class="field-hint">
+              Can't find it? <button type="button" class="link-btn" id="manualToggle">Enter address manually</button>
+            </div>
+          </div>
+
+          <!-- selected address card -->
+          <div class="addr-card sk" id="addrCard" hidden>
+            <span class="pin">📍</span>
+            <div class="body">
+              <div class="lab">Deliver to</div>
+              <div class="val" id="addrCardVal"></div>
+            </div>
+            <button type="button" class="link-btn" id="addrChange">Change</button>
+          </div>
+
+          <!-- manual entry (country adaptive) -->
+          <div id="manualBlock" hidden>
+            <div class="field">
+              <label for="manualCountry">Country / region</label>
+              <select class="input" id="manualCountry"></select>
+            </div>
+            <div id="manualFields"></div>
+          </div>
+        </div>
+
+        <!-- CARD -->
+        <div id="cardSection">
+          <hr class="scribble-divider">
+          <div class="field">
+            <label for="cardNumber">Card number</label>
+            <div class="card-fieldwrap">
+              <input class="input" id="cardNumber" type="text" inputmode="numeric"
+                     placeholder="1234 1234 1234 1234" autocomplete="cc-number" maxlength="22">
+              <span class="brand-glyph" id="brandGlyph" hidden>CARD</span>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="cardExp">Expiry</label>
+              <input class="input" id="cardExp" type="text" inputmode="numeric"
+                     placeholder="MM / YY" autocomplete="cc-exp" maxlength="7">
+            </div>
+            <div class="field">
+              <label for="cardCvc">Security code</label>
+              <input class="input" id="cardCvc" type="text" inputmode="numeric"
+                     placeholder="CVC" autocomplete="cc-csc" maxlength="4">
+            </div>
+          </div>
+          <div class="field">
+            <label for="cardName">Cardholder name</label>
+            <input class="input" id="cardName" type="text"
+                   placeholder="Name on card" autocomplete="cc-name" autocapitalize="words">
+          </div>
+        </div>
+      </form>
+
+      <!-- ============ LOGGED-IN ONE-TAP ============ -->
+      <div id="loggedInBlock" hidden>
+        <div class="review-row sk" id="reviewCard">
+          <span class="ico">💳</span>
+          <div class="body">
+            <div class="lab">Pay with</div>
+            <div class="val" id="reviewCardVal">Visa •••• 4242</div>
+          </div>
+          <span class="edit">Change</span>
+        </div>
+        <div class="review-row sk sk--b" id="reviewAddr">
+          <span class="ico">📍</span>
+          <div class="body">
+            <div class="lab">Deliver to</div>
+            <div class="val" id="reviewAddrVal">12 Park Lane, London</div>
+          </div>
+          <span class="edit">Change</span>
+        </div>
+      </div>
+
+      <!-- SUMMARY (adapts to cart shape) -->
+      <div class="summary sk sk--c" id="summary">
+        <div id="summaryItems"></div>
+        <div class="sum-totals" id="summaryTotals"></div>
+      </div>
+
+    </div><!-- /sheet-scroll -->
+
+    <div class="sheet-foot">
+      <button class="btn-pay" id="payBtn">🔒 Pay £0.00</button>
+      <div class="secured-foot">🔒 Payments secured by <b>Krepling&nbsp;Pay</b></div>
+    </div>
+  </div>
+
+  <!-- ===================== COUNTRY PICKER ===================== -->
+  <div class="picker" id="countryPicker" aria-hidden="true">
+    <div class="picker-top">
+      <button class="icon-btn" id="pickerClose">←</button>
+      <div class="title">Select country</div>
+    </div>
+    <div class="picker-search">
+      <input class="input" id="pickerSearch" type="text" placeholder="Search country or code">
+    </div>
+    <div class="picker-list" id="pickerList"></div>
+  </div>
+
+  <!-- ===================== PROCESSING ===================== -->
+  <div class="processing" id="processing" hidden>
+    <div class="spinner"></div>
+    <div class="ptxt" id="procTxt">Securing your payment…</div>
+  </div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="checkout.js"></script>
+<script src="portal.js"></script>
+</body>
+</html>
