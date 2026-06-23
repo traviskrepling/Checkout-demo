@@ -5,14 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Krepling Pay — Hosted Checkout</title>
 <link rel="stylesheet" href="hifi.css">
-<template id="__bundler_thumbnail">
-  <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
-    <rect width="240" height="240" rx="40" fill="#8e00e9"/>
-    <rect x="44" y="74" width="92" height="92" rx="14" fill="#fff"/>
-    <rect x="152" y="74" width="44" height="92" rx="12" fill="#ffffff" opacity="0.55"/>
-    <text x="90" y="135" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="800" fill="#8e00e9">K</text>
-  </svg>
-</template>
+<meta name="robots" content="noindex, nofollow">
 <style>
   /* ============================================================
      FULL-PAGE HOSTED CHECKOUT  (WooCommerce-style, no storefront behind it)
@@ -88,8 +81,18 @@
   }
   #scrim { display: none !important; }
 
-  /* the contextual login prompt + signin bar read fine inside the card */
-  .fp-panel .signin-bar { margin-top: 0; }
+  /* the sheet is always visible here — override all slide-up chrome so the
+     form is present in normal document flow regardless of JS timing */
+  .fp-panel {
+    position: static !important;
+    transform: none !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transition: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
 
   /* overlays span the viewport */
   #processing { position: fixed; }
@@ -468,10 +471,20 @@
     };
 
     // in a hosted page the only place "back" goes is the merchant's site
-    function returnToMerchant() { window.KPShow('screen-checkout'); }
+    function returnToMerchant() {
+      window.KPShow('screen-checkout');
+      window.KPOpenSheet();   // re-renders amounts + re-shows the form (form was closed after payment)
+    }
     var b1 = $('backToStore'); if (b1) { b1.textContent = 'Keep shopping'; b1.addEventListener('click', returnToMerchant); }
     var b2 = $('successShopTop'); if (b2) b2.addEventListener('click', returnToMerchant);
     var b3 = $('successHome'); if (b3) b3.addEventListener('click', returnToMerchant);
+
+    // portal.js's portalBack listener calls KPShow('screen-store') which here maps to
+    // screen-checkout, but doesn't re-open the form — add a second listener to fix that
+    var portalBackEl = $('portalBack');
+    if (portalBackEl) portalBackEl.addEventListener('click', function () {
+      setTimeout(function () { window.KPOpenSheet(); }, 0);
+    });
 
     // header chrome shows the MERCHANT brand (this lives at the merchant's /checkout)
     (function () {

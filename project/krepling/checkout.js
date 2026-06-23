@@ -797,10 +797,15 @@
         '<div class="pe-title">We can\u2019t take payment yet \u2014 ' + problems.length +
         (problems.length === 1 ? ' thing needs' : ' things need') + ' fixing:</div>' +
         '<ul>' + problems.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>';
-      // bring the first problem into view (no scrollIntoView per guidance)
+      // bring the first problem into view
+      // in the full-page build the sheet-scroll has overflow:visible so we scroll the window instead
       var sc = $('sheetScroll');
       var first = sc.querySelector('.input.err, .contact-wrap.err') || pe;
-      sc.scrollTop += first.getBoundingClientRect().top - sc.getBoundingClientRect().top - 16;
+      if (state.checkoutSource === 'woocommerce') {
+        window.scrollBy(0, first.getBoundingClientRect().top - 120);
+      } else {
+        sc.scrollTop += first.getBoundingClientRect().top - sc.getBoundingClientRect().top - 16;
+      }
       return false;
     }
     return true;
